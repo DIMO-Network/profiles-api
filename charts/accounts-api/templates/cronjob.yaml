@@ -26,7 +26,7 @@ spec:
               {{- toYaml .Values.securityContext | nindent 14 }}
             image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
             command: ['/bin/sh']
-            args: ['-c', '/accounts-api edmunds-vehicles-sync && /accounts-api smartcar-sync && /accounts-api search-sync-dds; CODE=$?; echo "edmunds-vehicles-sync and search-sync-dds completed"; wget -q --post-data "hello=shutdown" http://localhost:4191/shutdown; exit $CODE;']
+            args: ['-c', '/accounts-api edmunds-vehicles-sync && /accounts-api smartcar-sync && /accounts-api search-sync-dds; CODE=$?; echo "edmunds-vehicles-sync and search-sync-dds completed"; exit $CODE;']
             envFrom:
             - configMapRef:
                 name: {{ include "accounts-api.fullname" . }}-config
