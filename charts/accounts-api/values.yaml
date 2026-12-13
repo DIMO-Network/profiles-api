@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: dimozone/accounts-api
   pullPolicy: IfNotPresent
-  tag: b0bd46a
+  tag: '8019201'
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -62,18 +62,17 @@ ports:
   - name: http
     containerPort: 8080
     protocol: TCP
-# Public entry on the shared Gateway (templates/httproute.yaml).
 route:
   enabled: true
   hostnames:
-  - accounts-api.dev.dimo.zone
-  - profiles.dev.dimo.co
+    - accounts-api.dev.dimo.zone
+    - profiles.dev.dimo.co
   paths:
-  - path: /
-    type: PathPrefix
+    - path: /
+      type: PathPrefix
   cors:
     allowOrigins:
-    - '*'
+      - '*'
     allowCredentials: false
 resources:
   limits:
