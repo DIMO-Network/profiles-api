@@ -9,26 +9,11 @@ cronJob:
 env:
   JWT_KEY_SET_URL: https://auth.dimo.zone/keys
   DISABLE_CUSTOMER_IO_EVENTS: false
-ingress:
-  enabled: true
-  className: nginx
-  annotations:
-    nginx.ingress.kubernetes.io/auth-tls-secret: ingress/cf-origin-ca
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/enable-cors: 'true'
-    nginx.ingress.kubernetes.io/cors-allow-origin: '*'
-    nginx.ingress.kubernetes.io/limit-rps: '50'
-    external-dns.alpha.kubernetes.io/hostname: accounts-api.dimo.zone, profiles.dimo.co
-  hosts:
-    - host: accounts-api.dimo.zone
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-    - host: profiles.dimo.co
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-  tls: []
+# Public entry on the shared Gateway (templates/httproute.yaml).
+route:
+  hostnames:
+  - accounts-api.dimo.zone
+  - profiles.dimo.co
 resources:
   limits:
     cpu: 1
