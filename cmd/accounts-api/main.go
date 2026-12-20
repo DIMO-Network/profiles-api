@@ -272,15 +272,15 @@ func errorHandler(c *fiber.Ctx, err error, logger *zerolog.Logger, isProduction 
 }
 
 // dexAudience checks that a dex token was issued to one of our own clients
-// (log-only until DEX_ENFORCE_AUDIENCE is true).
+// and refuses any other.
 func dexAudience(settings *config.Settings, logger *zerolog.Logger) fiber.Handler {
 	issuer := settings.DexIssuer
 	if issuer == "" {
 		issuer = auth.IssuerFromJWKSURL(settings.JWTKeySetURL)
 	}
-	policy := auth.NewAudiencePolicy(settings.DexAllowedAudiences, issuer, settings.DexEnforceAudience)
+	policy := auth.NewAudiencePolicy(settings.DexAllowedAudiences, issuer)
 	logger.Info().Int("audiences", len(policy.Audiences)).Str("issuer", policy.Issuer).
-		Bool("enforce", policy.Enforce).Msg("DEX_AUDIENCE_POLICY")
+		Msg("DEX_AUDIENCE_POLICY")
 	return policy.Middleware(logger, func(c jwt.Claims) (jwt.RegisteredClaims, bool) {
 		ac, ok := c.(*controller.AccountClaims)
 		if !ok {

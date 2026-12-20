@@ -43,24 +43,17 @@ func run(t *testing.T, p AudiencePolicy, claims *jwt.RegisteredClaims) (int, boo
 }
 
 func TestPolicyParsesAndChecks(t *testing.T) {
-	p := NewAudiencePolicy(" "+driver+" , ,", IssuerFromJWKSURL("https://auth.dimo.zone/keys"), false)
+	p := NewAudiencePolicy(" "+driver+" , ,", IssuerFromJWKSURL("https://auth.dimo.zone/keys"))
 	require.Equal(t, iss, p.Issuer)
 	require.Empty(t, p.Check(jwt.RegisteredClaims{Issuer: iss, Audience: jwt.ClaimStrings{other, driver}}))
 	require.Equal(t, "audience", p.Check(jwt.RegisteredClaims{Issuer: iss, Audience: jwt.ClaimStrings{other}}))
 	require.Equal(t, "audience", p.Check(jwt.RegisteredClaims{Issuer: iss}))
 	require.Equal(t, "issuer", p.Check(jwt.RegisteredClaims{Issuer: "https://auth.dev.dimo.zone", Audience: jwt.ClaimStrings{driver}}))
-	require.Empty(t, NewAudiencePolicy(driver, "", false).Check(jwt.RegisteredClaims{Issuer: "x", Audience: jwt.ClaimStrings{driver}}))
+	require.Empty(t, NewAudiencePolicy(driver, "").Check(jwt.RegisteredClaims{Issuer: "x", Audience: jwt.ClaimStrings{driver}}))
 }
 
-func TestMiddlewareLogModeLetsUnlistedThrough(t *testing.T) {
-	p := NewAudiencePolicy(driver, iss, false)
-	code, reached := run(t, p, &jwt.RegisteredClaims{Issuer: iss, Audience: jwt.ClaimStrings{other}})
-	require.Equal(t, fiber.StatusOK, code)
-	require.True(t, reached)
-}
-
-func TestMiddlewareEnforceRefusesUnlisted(t *testing.T) {
-	p := NewAudiencePolicy(driver, iss, true)
+func TestMiddlewareRefusesUnlisted(t *testing.T) {
+	p := NewAudiencePolicy(driver, iss)
 	code, reached := run(t, p, &jwt.RegisteredClaims{Issuer: iss, Audience: jwt.ClaimStrings{other}})
 	require.Equal(t, fiber.StatusUnauthorized, code)
 	require.False(t, reached)
@@ -71,7 +64,7 @@ func TestMiddlewareEnforceRefusesUnlisted(t *testing.T) {
 }
 
 func TestMiddlewareNeedsAToken(t *testing.T) {
-	code, reached := run(t, NewAudiencePolicy(driver, iss, false), nil)
+	code, reached := run(t, NewAudiencePolicy(driver, iss), nil)
 	require.Equal(t, fiber.StatusUnauthorized, code)
 	require.False(t, reached)
 }
