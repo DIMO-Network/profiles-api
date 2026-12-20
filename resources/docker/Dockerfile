@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM golang:1.23 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27 AS build
 # Runs on the build machine and cross-compiles for the target platform,
 # so an arm64 image builds without emulation.
 ARG TARGETOS

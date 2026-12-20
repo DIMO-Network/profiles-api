@@ -9,20 +9,23 @@ import (
 	"runtime/debug"
 
 	_ "github.com/DIMO-Network/accounts-api/docs"
+	"github.com/DIMO-Network/accounts-api/internal/auth"
 	"github.com/DIMO-Network/accounts-api/internal/config"
 	"github.com/DIMO-Network/accounts-api/internal/controller"
 	"github.com/DIMO-Network/accounts-api/internal/rpc"
 	"github.com/DIMO-Network/accounts-api/internal/services"
 	"github.com/DIMO-Network/accounts-api/internal/services/cio"
 	pb "github.com/DIMO-Network/accounts-api/pkg/grpc"
-	"github.com/DIMO-Network/shared"
-	"github.com/DIMO-Network/shared/db"
+	"github.com/DIMO-Network/server-garage/pkg/fibercommon"
+	"github.com/DIMO-Network/shared/pkg/db"
+	sharedsettings "github.com/DIMO-Network/shared/pkg/settings"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/goccy/go-json"
 	jwtware "github.com/gofiber/contrib/jwt"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/adaptor"
 	"github.com/gofiber/swagger"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/pressly/goose/v3"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/rs/zerolog"
@@ -47,7 +50,7 @@ func main() {
 		}
 	}
 
-	settings, err := shared.LoadConfig[config.Settings]("settings.yaml")
+	settings, err := sharedsettings.LoadConfig[config.Settings]("settings.yaml")
 	if err != nil {
 		logger.Fatal().Err(err).Msg("could not load settings")
 	}
@@ -86,8 +89,11 @@ func main() {
 		JSONDecoder:           json.Unmarshal,
 	})
 
+	app.Use(fibercommon.DecompressionLimit(10 * 1024 * 1024))
+
 	go func() {
 		monApp := fiber.New(fiber.Config{DisableStartupMessage: true})
+		monApp.Use(fibercommon.DecompressionLimit(0))
 		monApp.Get("/", healthCheck)
 		monApp.Get("/metrics", adaptor.HTTPHandler(promhttp.Handler()))
 		if err := monApp.Listen(":" + settings.MonitoringPort); err != nil {
@@ -105,7 +111,7 @@ func main() {
 				return fiber.NewError(fiber.StatusUnauthorized, "Missing or malformed JWT.")
 			},
 		},
-	))
+	), dexAudience(&settings, &logger))
 
 	emailSvc := services.NewEmailService(&settings)
 
@@ -262,5 +268,24 @@ func errorHandler(c *fiber.Ctx, err error, logger *zerolog.Logger, isProduction 
 	return c.Status(code).JSON(controller.ErrorRes{
 		Code:    code,
 		Message: message,
+	})
+}
+
+// dexAudience checks that a dex token was issued to one of our own clients
+// (log-only until DEX_ENFORCE_AUDIENCE is true).
+func dexAudience(settings *config.Settings, logger *zerolog.Logger) fiber.Handler {
+	issuer := settings.DexIssuer
+	if issuer == "" {
+		issuer = auth.IssuerFromJWKSURL(settings.JWTKeySetURL)
+	}
+	policy := auth.NewAudiencePolicy(settings.DexAllowedAudiences, issuer, settings.DexEnforceAudience)
+	logger.Info().Int("audiences", len(policy.Audiences)).Str("issuer", policy.Issuer).
+		Bool("enforce", policy.Enforce).Msg("DEX_AUDIENCE_POLICY")
+	return policy.Middleware(logger, func(c jwt.Claims) (jwt.RegisteredClaims, bool) {
+		ac, ok := c.(*controller.AccountClaims)
+		if !ok {
+			return jwt.RegisteredClaims{}, false
+		}
+		return ac.RegisteredClaims, true
 	})
 }

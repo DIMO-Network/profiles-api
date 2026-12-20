@@ -14,7 +14,7 @@ import (
 	"github.com/DIMO-Network/accounts-api/internal/services"
 	"github.com/DIMO-Network/accounts-api/models"
 
-	"github.com/DIMO-Network/shared/db"
+	"github.com/DIMO-Network/shared/pkg/db"
 	"github.com/MicahParks/keyfunc/v3"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/goccy/go-json"

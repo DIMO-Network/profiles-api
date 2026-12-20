@@ -18,7 +18,7 @@ import (
 	"github.com/DIMO-Network/accounts-api/internal/services"
 	"github.com/DIMO-Network/accounts-api/models"
 
-	"github.com/DIMO-Network/shared/db"
+	"github.com/DIMO-Network/shared/pkg/db"
 	"github.com/docker/go-connections/nat"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/crypto"
