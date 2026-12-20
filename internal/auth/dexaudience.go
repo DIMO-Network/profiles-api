@@ -15,24 +15,21 @@ import (
 //
 // dex signs the tokens of every Login with DIMO client with the same key, so a
 // valid signature doesn't mean the token was issued to us. The audience must be
-// one of our own clients. With Enforce false (the rollout default) unlisted
-// tokens are only logged, so the allowlist can be confirmed from prod logs
-// before anything is refused.
+// one of our own clients; any other token is refused.
 type AudiencePolicy struct {
 	Audiences map[string]struct{}
 	Issuer    string
-	Enforce   bool
 }
 
 // NewAudiencePolicy builds a policy from a comma-separated audience list.
-func NewAudiencePolicy(audiences, issuer string, enforce bool) AudiencePolicy {
+func NewAudiencePolicy(audiences, issuer string) AudiencePolicy {
 	set := map[string]struct{}{}
 	for _, a := range strings.Split(audiences, ",") {
 		if a = strings.ToLower(strings.TrimSpace(a)); a != "" {
 			set[a] = struct{}{}
 		}
 	}
-	return AudiencePolicy{Audiences: set, Issuer: strings.TrimSpace(issuer), Enforce: enforce}
+	return AudiencePolicy{Audiences: set, Issuer: strings.TrimSpace(issuer)}
 }
 
 // IssuerFromJWKSURL derives dex's issuer from its key set URL (<issuer>/keys).
@@ -89,11 +86,8 @@ func (p AudiencePolicy) Middleware(logger *zerolog.Logger, claimsOf func(jwt.Cla
 		if shouldLog {
 			// Client ids and the issuer are public; nothing secret is logged.
 			logger.Warn().Str("reason", reason).Str("aud", aud).Str("iss", claims.Issuer).
-				Str("path", c.Path()).Bool("enforced", p.Enforce).Msg("DEX_AUDIENCE_UNLISTED")
+				Str("path", c.Path()).Msg("DEX_AUDIENCE_UNLISTED")
 		}
-		if p.Enforce {
-			return fiber.NewError(fiber.StatusUnauthorized, "Token was not issued for this app.")
-		}
-		return c.Next()
+		return fiber.NewError(fiber.StatusUnauthorized, "Token was not issued for this app.")
 	}
 }

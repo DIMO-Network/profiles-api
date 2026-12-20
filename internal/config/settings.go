@@ -30,8 +30,6 @@ type Settings struct {
 	DexAllowedAudiences string `yaml:"DEX_ALLOWED_AUDIENCES"`
 	// DexIssuer is the expected token issuer; empty derives it from JWT_KEY_SET_URL.
 	DexIssuer string `yaml:"DEX_ISSUER"`
-	// DexEnforceAudience refuses unlisted tokens; false only logs them.
-	DexEnforceAudience bool `yaml:"DEX_ENFORCE_AUDIENCE"`
 }
 
 func (s *Settings) IsProduction() bool {

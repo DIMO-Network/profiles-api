@@ -16,9 +16,7 @@ EMAIL_PASSWORD: dimo
 EMAIL_FROM: mailer@dimo.zone
 JWT_KEY_SET_URL: http://127.0.0.1:5556/dex/keys
 KAFKA_BROKERS: 127.0.0.1:9092
-# Comma-separated Login with DIMO client ids whose tokens are accepted.
+# Comma-separated Login with DIMO client ids whose tokens are accepted; others are refused.
 DEX_ALLOWED_AUDIENCES: ""
 # Expected token issuer; empty derives it from JWT_KEY_SET_URL.
 DEX_ISSUER: ""
-# false = log tokens issued to other clients, true = refuse them.
-DEX_ENFORCE_AUDIENCE: false
