@@ -2,18 +2,17 @@ replicaCount: 2
 image:
   repository: dimozone/accounts-api
   pullPolicy: IfNotPresent
-  tag: 0.3.0
+  tag: 0.3.1
 cronJob:
   enabled: false
   schedule: 0 0 * * 0
 env:
   JWT_KEY_SET_URL: https://auth.dimo.zone/keys
   DISABLE_CUSTOMER_IO_EVENTS: false
-# Public entry on the shared Gateway (templates/httproute.yaml).
 route:
   hostnames:
-  - accounts-api.dimo.zone
-  - profiles.dimo.co
+    - accounts-api.dimo.zone
+    - profiles.dimo.co
 resources:
   limits:
     cpu: 1
