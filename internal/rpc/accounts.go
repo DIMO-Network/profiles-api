@@ -10,7 +10,7 @@ import (
 
 	"github.com/DIMO-Network/accounts-api/models"
 	pb "github.com/DIMO-Network/accounts-api/pkg/grpc"
-	"github.com/DIMO-Network/shared/db"
+	"github.com/DIMO-Network/shared/pkg/db"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/segmentio/ksuid"
 	"github.com/volatiletech/sqlboiler/v4/queries/qm"

@@ -14,7 +14,7 @@ import (
 	"github.com/DIMO-Network/accounts-api/internal/test"
 	"github.com/DIMO-Network/accounts-api/models"
 
-	"github.com/DIMO-Network/shared/db"
+	"github.com/DIMO-Network/shared/pkg/db"
 	"github.com/MicahParks/keyfunc/v3"
 	jwtware "github.com/gofiber/contrib/jwt"
 	"github.com/gofiber/fiber/v2"
