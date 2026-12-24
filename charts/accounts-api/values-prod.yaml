@@ -1,4 +1,4 @@
-replicaCount: 2
+replicaCount: 1
 image:
   repository: dimozone/accounts-api
   pullPolicy: IfNotPresent
@@ -11,15 +11,16 @@ env:
   DISABLE_CUSTOMER_IO_EVENTS: false
 route:
   hostnames:
-    - accounts-api.dimo.zone
     - profiles.dimo.co
+  testHostnames:
+    - profiles-next.dimo.co
 resources:
   limits:
     cpu: 1
-    memory: 1024Mi
-  requests:
-    cpu: 100m
     memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
 autoscaling:
   enabled: false
   minReplicas: 1
@@ -29,6 +30,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 podDisruptionBudget:
-  minAvailable: 1
+  minAvailable: 0
 kafka:
   clusterName: kafka-prod-dimo-kafka
