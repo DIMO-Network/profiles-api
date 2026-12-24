@@ -3,23 +3,28 @@ image:
   repository: dimozone/accounts-api
   pullPolicy: IfNotPresent
   tag: 689a75e
-imagePullSecrets: []
+imagePullSecrets:
+  - name: regcred
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: true
   annotations: {}
   name: ''
-podAnnotations: {}
+podAnnotations:
+  # SMTP submission (587) starts in plain text, so the mesh's egress policy, which matches the TLS server name, would refuse it.
+  config.linkerd.io/skip-outbound-ports: '587'
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
   runAsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
 securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop:
-      - all
+      - ALL
 cronJob:
   enabled: false
   schedule: 0 0 * * 0
@@ -65,22 +70,22 @@ ports:
 route:
   enabled: true
   hostnames:
-    - accounts-api.dev.dimo.zone
     - profiles.dev.dimo.co
+  # The DNS record of this name is edited by hand; external-dns must not move it.
+  dns:
+    manual: true
+  testHostnames:
+    - profiles-next.dev.dimo.co
   paths:
     - path: /
       type: PathPrefix
-  cors:
-    allowOrigins:
-      - '*'
-    allowCredentials: false
 resources:
   limits:
-    cpu: 250m
-    memory: 384Mi
+    cpu: 1
+    memory: 256Mi
   requests:
-    cpu: 100m
-    memory: 192Mi
+    cpu: 25m
+    memory: 64Mi
 autoscaling:
   enabled: false
   minReplicas: 1
